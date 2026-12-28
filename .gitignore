@@ -3,7 +3,11 @@ dist/
 public/photos/
 .local/
 src/photos.json
-practice-docs/*
-photos/*
-!**/.gitkeep
-!**/README.md
+
+# Локальні матеріали практики та фото. Зберігаємо лише інструкції й маркери папок.
+/practice-docs/*
+!/practice-docs/.gitkeep
+!/practice-docs/README.md
+/photos/*
+!/photos/.gitkeep
+!/photos/README.md
