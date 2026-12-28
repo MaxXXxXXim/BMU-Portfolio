@@ -9,7 +9,7 @@ npm run dev
 
 - `npm run index` оновлює `src/photos.json`, копії у `public/photos/` та локальний список `.local/documents.json`. Виконується перед dev і build.
 - `npm run build` перевіряє типи й створює `dist/`. Для перевірки виконайте `npm run preview`.
-- Для GitHub Pages публікуйте вміст `dist/` через Pages. Відносні шляхи підтримують підкаталог репозиторію. Автоматичне розгортання не налаштоване.
+- У репозиторії GitHub один раз виберіть **Settings → Pages → Build and deployment → Source → GitHub Actions**. Після кожного push у `main` workflow `.github/workflows/deploy.yml` запускає тести, збирає сайт і публікує лише `dist/`. Шлях для збірки й попереднього перегляду — `/BMU-Portfolio/`, для розробки — `/`.
 
 Фото кладіть у `photos/<id>/`. Спільні фото можна класти в корінь `photos/`. Каталог `public/photos/` зарезервований для копій. Вхідні фото і документи ігноруються Git за замовчуванням. Для збірки з фото на іншій машині окремо надайте дозволені файли.
 
