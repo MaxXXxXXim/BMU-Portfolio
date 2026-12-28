@@ -1,0 +1,9 @@
+node_modules/
+dist/
+public/photos/
+.local/
+src/photos.json
+practice-docs/*
+photos/*
+!**/.gitkeep
+!**/README.md

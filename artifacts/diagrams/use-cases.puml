@@ -1,0 +1,35 @@
+@startuml
+left to right direction
+actor "Користувач" as User
+rectangle "Вебпортфоліо БМУ-1" {
+  usecase "Переглянути каталог" as Catalog
+  usecase "Знайти проєкт" as Search
+  usecase "Відфільтрувати за статусом" as Filter
+  usecase "Відкрити картку та галерею" as View
+  usecase "Додати проєкт" as Add
+  usecase "Редагувати проєкт" as Edit
+  usecase "Зберегти у браузері" as Save
+  usecase "Імпортувати JSON" as Import
+  usecase "Перевірити дані" as Validate
+  usecase "Експортувати JSON" as Export
+}
+User --> Catalog
+Search ..> Catalog : <<extend>>
+Filter ..> Catalog : <<extend>>
+User --> View
+User --> Add
+User --> Edit
+User --> Import
+User --> Export
+Add ..> Save : <<include>>
+Edit ..> Save : <<include>>
+Import ..> Validate : <<include>>
+note right of Import
+  Заміна каталогу лише
+  після підтвердження.
+end note
+note right of View
+  У демоверсії показано
+  умовні ілюстрації.
+end note
+@enduml
