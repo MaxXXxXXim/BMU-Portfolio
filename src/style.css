@@ -60,3 +60,10 @@ header button{padding:10px 7px;font-size:12px;gap:4px}
 strong{font-size:18px;gap:4px}
 header button svg{display:none}
 }
+
+.demo-cover{position:relative}
+.context{max-width:780px;color:#263e54;font-size:17px;margin-bottom:0}
+.intro p:last-child{margin:8px 0 0}
+.body small{display:block;margin-bottom:9px;letter-spacing:1px}
+header .bar>button:only-of-type{margin-left:auto}
+header .bar>button:first-child{margin-left:0;margin-right:auto}

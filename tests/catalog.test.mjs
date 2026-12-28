@@ -6,6 +6,19 @@ import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {fileURLToPath} from 'node:url'
 import {filterProjects, gallery, parse, serialize} from '../src/data.ts'
+import portfolio from '../src/portfolio.json' with {type:'json'}
+
+test('Публічний каталог містить лише текст і посилання на умовні ілюстрації',()=>{
+  assert.equal(portfolio.length,6)
+  for (const entry of portfolio) {
+    assert.deepEqual(Object.keys(entry).sort(),['art','description','isPlaceholder','kind','summary','title'])
+    assert.equal(entry.isPlaceholder,true)
+    assert.ok([0,1,2].includes(entry.art))
+    for (const text of [entry.title,entry.kind,entry.summary,entry.description]) {
+      assert.doesNotMatch(text, /[\d@<>№]|https?:|вул\.|тел\.|адреса|договір|координат/iu)
+    }
+  }
+})
 
 test('Індексація порожніх папок, вкладених файлів і видалених копій', t=>{
   const cwd = mkdtempSync(join(tmpdir(),'bmu-test-'))

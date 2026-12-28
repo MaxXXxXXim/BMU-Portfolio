@@ -1,25 +1,24 @@
 import {useState,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Upload,Download,Search,MapPin,CalendarDays,ArrowUpRight,X,Pencil,ChevronLeft,ChevronRight,Plus,Layers3} from 'lucide-react'
-import {Art} from './Art'
+import {Upload,Download,Search,MapPin,CalendarDays,ArrowUpRight,X,Pencil,Plus,Layers3} from 'lucide-react'
+import {Cover,Portfolio} from './Portfolio'
 import {initial,storageKey,gallery,filterProjects,download,parse,statuses,type Project} from './data'
-import manifest from './photos.json'
-
-const imagesFor = (id:string)=>gallery(id,manifest,import.meta.env.BASE_URL)
 import './style.css'
 
 const labels = {title:'Назва',location:'Розташування',year:'Рік',description:'Опис робіт'}
 function App(){
+  const [demo,setDemo] = useState(false)
   const [items,setItems] = useState(initial)
   const [query,search] = useState('')
   const [status,filter] = useState('')
   const [current,select] = useState(items[0])
   const [draft,edit] = useState<Project|null>(null)
-  const [slide,show] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  const photos = imagesFor(current.id)
-  const active = photos[slide] ?? photos[0]
+  function illustration(p:Project){
+    const image = gallery(p.id, [], '')[0]
+    return <Cover entry={{art:items.indexOf(p),isPlaceholder:image.isPlaceholder}}/>
+  }
   const visible = filterProjects(items,query,status)
   function save(data:Project[]){
     try {localStorage.setItem(storageKey,JSON.stringify(data))}
@@ -37,13 +36,13 @@ function App(){
   }
   function open(p:Project,adding=false){
     select(p)
-    show(0)
     edit(adding?p:null)
     dialog.current?.showModal()
   }
+  if (!demo) return <Portfolio onDemo={()=>setDemo(true)}/>
   return <>
     <header><div className="wrap bar">
-      <strong><Layers3 size={27}/>БМУ-1</strong><span className="brand">Портфоліо проєктів</span>
+      <button onClick={()=>setDemo(false)}><Layers3/>До портфоліо</button>
       <input hidden ref={input} type="file" accept=".json" onChange={e=>{
         const f=e.target.files?.[0]
         if(f) void upload(f)
@@ -54,19 +53,17 @@ function App(){
     </div></header>
     <main className="wrap">
       <div className="intro"><div><small>ДЕМОКАТАЛОГ</small>
-      <h1>Будівельні проєкти</h1></div>
+      <h1>Демонстраційні проєкти</h1></div>
       <button className="primary" onClick={()=>open({id:String(Date.now()),title:'',location:'',year:'',description:'',status:statuses[0]},true)}><Plus/>Додати проєкт</button></div>
+      <p>Навчальні приклади. Назви, місця, роки та статуси умовні. Редагування й імпорт змінюють лише локальний демокаталог.</p>
       <section><label className="search"><Search/><input type="search" placeholder="Пошук за назвою, областю або ID" aria-label="Пошук" value={query} onChange={e=>search(e.target.value)}/></label>
       <select aria-label="Статус" value={status} onChange={e=>filter(e.target.value)}>
         <option value="">Усі статуси</option>{statuses.map(s=><option key={s}>{s}</option>)}
       </select><span aria-live="polite">Знайдено {visible.length} з {items.length}</span></section>
       <div className="grid">
         {visible.map(p=>{
-          const photo=imagesFor(p.id)[0]
           return <button className="card" key={p.id} onClick={()=>open(p)}>
-            <div className="cover" data-is-placeholder={photo.isPlaceholder}>
-            {photo.isPlaceholder?<><Art index={items.indexOf(p)}/><span className="illustration">Умовна ілюстрація</span></>:<img src={photo.src} alt=""/>}
-            <b className={'badge s'+statuses.indexOf(p.status)}>{p.status}</b></div>
+            <div className="demo-cover">{illustration(p)}<b className={'badge s'+statuses.indexOf(p.status)}>{p.status}</b></div>
             <div className="body"><h2>{p.title}<ArrowUpRight/></h2>
             <div className="meta"><MapPin/>{p.location}<CalendarDays/>{p.year}</div></div>
           </button>
@@ -89,9 +86,8 @@ function App(){
         <label>Статус<select value={draft.status} onChange={e=>edit({...draft,status:e.target.value})}>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
         <button className="primary">Зберегти</button>
       </form>:<>
-        <div className="cover" data-is-placeholder={active.isPlaceholder}>{active.isPlaceholder?<Art index={items.indexOf(current)}/>:<img style={{objectFit:'contain'}} src={active.src} alt={current.title}/>}</div>
-        {photos.length>1 && <div className="pager"><button aria-label="Попереднє фото" onClick={()=>show((slide+photos.length-1)%photos.length)}><ChevronLeft/></button>{slide+1} / {photos.length}<button aria-label="Наступне фото" onClick={()=>show((slide+1)%photos.length)}><ChevronRight/></button></div>}
-        {active.isPlaceholder && <p>Умовна ілюстрація. З міркувань безпеки реальні фото в демокаталозі не використовуються.</p>}
+        {illustration(current)}
+        <p>Демонстраційний запис. Реальні фото не використовуються.</p>
         <h2>{current.title}</h2><p>{current.location} · {current.year} · {current.status}</p>
         <p>{current.description}</p><button className="primary" onClick={()=>edit(current)}><Pencil/>Редагувати</button>
       </>}
